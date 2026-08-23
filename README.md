@@ -83,9 +83,9 @@ The processor implements a customized 32-bit RISC architecture with 32 general-p
 ```
 
 ### Register Bank (`register_bank`)
-- **Capacity**: 32 registers $\times$ 32-bit (`R0` through `R31`).
+- **Capacity**: 32 registers × 32-bit (`R0` through `R31`).
 - **Zero Register**: Any read from `R0` returns `32'h00000000`. Any write targeted at `R0` is ignored.
-- **Ports**: Dual read ports (`readAddr1`, `readAddr2` $\to$ `readData1`, `readData2`) and one write port (`writeAddr`, `writeData`, `writeEnable`).
+- **Ports**: Dual read ports (`readAddr1`, `readAddr2` → `readData1`, `readData2`) and one write port (`writeAddr`, `writeData`, `writeEnable`).
 - **Package Encapsulation**: Shared via `register_pkg::registers`.
 
 ### Arithmetic Logic Unit (`alu_wrapper`)
@@ -97,16 +97,17 @@ The ALU wrapper is parameterized and modularly composed of dedicated functional 
 5. **Set-on-Less-Than (`SLT`)**: Evaluates signed and unsigned relative magnitude between operands.
 
 ### Load/Store Subsystem (`load_store`)
-- Computes effective memory address: $\text{Addr} = \text{Reg}[R_{\text{base}}] + \text{sign\_extend}(\text{offset})$.
+- Computes effective memory address: `Addr = Reg[Rb] + SignExt(offset)`.
 - Synchronizes with a dedicated sub-controller (`control_unit_load_store`) over memory read/write pulses.
 - Interacts with 1024-word synchronous/asynchronous data memory (`memory`).
 
 ### Register Transfer & Conditional Move (`reg_transfer`)
 - Supports direct register copying (`MOVE`) and ternary conditional moves (`CMOV`):
-  $$\text{CMOV } R_x, R_y, R_z \implies R_x \leftarrow (R_y < R_z) \,?\, R_y : R_z$$
+  - **`MOVE Rx, Ry`**: `Rx = Ry`
+  - **`CMOV Rx, Ry, Rz`**: `Rx = (Ry < Rz) ? Ry : Rz`
 
 ### Memory Architecture (`memory` & `memory_lookup`)
-- **Instruction Memory (`memory_lookup`)**: 64-word (256-byte) synchronous instruction ROM, indexed via word address $\text{PC}[9:2]$.
+- **Instruction Memory (`memory_lookup`)**: 64-word (256-byte) synchronous instruction ROM, indexed via word address `PC[9:2]`.
 - **Data Memory (`memory`)**: 1024-word (4096-byte) RAM array defined in `memory_pkg::memArray`.
 
 ---
@@ -141,18 +142,18 @@ The ALU wrapper is parameterized and modularly composed of dedicated functional 
 
 | Mnemonic | Opcode (`[31:26]`) | Funct (`[5:0]`) | RTL / Operation | Description |
 |:---------|:-------------------|:----------------|:----------------|:------------|
-| **ADD**  | `6'b000000` (`0x00`) | `6'b010000` (`0x10`) | $R_d \leftarrow R_{s1} + R_{s2}$ | 32-bit Integer Addition |
-| **SUB**  | `6'b000000` (`0x00`) | `6'b010001` (`0x11`) | $R_d \leftarrow R_{s1} - R_{s2}$ | 32-bit Integer Subtraction |
-| **AND**  | `6'b000000` (`0x00`) | `6'b011000` (`0x18`) | $R_d \leftarrow R_{s1} \ \& \ R_{s2}$ | Bitwise Logical AND |
-| **OR**   | `6'b000000` (`0x00`) | `6'b011001` (`0x19`) | $R_d \leftarrow R_{s1} \ \| \ R_{s2}$ | Bitwise Logical OR |
-| **XOR**  | `6'b000000` (`0x00`) | `6'b011010` (`0x1A`) | $R_d \leftarrow R_{s1} \oplus R_{s2}$ | Bitwise Logical XOR |
-| **NOR**  | `6'b000000` (`0x00`) | `6'b011011` (`0x1B`) | $R_d \leftarrow \sim(R_{s1} \ \| \ R_{s2})$ | Bitwise Logical NOR |
-| **NOT**  | `6'b000000` (`0x00`) | `6'b000100` (`0x04`) | $R_d \leftarrow \sim R_{s1}$ | Bitwise Logical Inversion |
-| **SL**   | `6'b000000` (`0x00`) | `6'b011100` (`0x1C`) | $R_d \leftarrow R_{s1} \ll R_{s2}[4:0]$ | Shift Left Logical |
-| **SRL**  | `6'b000000` (`0x00`) | `6'b011110` (`0x1E`) | $R_d \leftarrow R_{s1} \gg R_{s2}[4:0]$ | Shift Right Logical |
-| **SRA**  | `6'b000000` (`0x00`) | `6'b011111` (`0x1F`) | $R_d \leftarrow R_{s1} \ggg R_{s2}[4:0]$ | Shift Right Arithmetic (Signed) |
-| **SLT**  | `6'b000000` (`0x00`) | `6'b001000` (`0x08`) | $R_d \leftarrow (R_{s1} < R_{s2}) \,?\, 1 : 0$ | Set on Less Than |
-| **HAM**  | `6'b000000` (`0x00`) | `6'b000001` (`0x01`) | $R_d \leftarrow \text{popcount}(R_{s1})$ | Hamming Weight (1-bit Count) |
+| **ADD**  | `6'b000000` (`0x00`) | `6'b010000` (`0x10`) | `Rd = Rs1 + Rs2` | 32-bit Integer Addition |
+| **SUB**  | `6'b000000` (`0x00`) | `6'b010001` (`0x11`) | `Rd = Rs1 - Rs2` | 32-bit Integer Subtraction |
+| **AND**  | `6'b000000` (`0x00`) | `6'b011000` (`0x18`) | `Rd = Rs1 & Rs2` | Bitwise Logical AND |
+| **OR**   | `6'b000000` (`0x00`) | `6'b011001` (`0x19`) | `Rd = Rs1 \| Rs2` | Bitwise Logical OR |
+| **XOR**  | `6'b000000` (`0x00`) | `6'b011010` (`0x1A`) | `Rd = Rs1 ^ Rs2` | Bitwise Logical XOR |
+| **NOR**  | `6'b000000` (`0x00`) | `6'b011011` (`0x1B`) | `Rd = ~(Rs1 \| Rs2)` | Bitwise Logical NOR |
+| **NOT**  | `6'b000000` (`0x00`) | `6'b000100` (`0x04`) | `Rd = ~Rs1` | Bitwise Logical Inversion |
+| **SL**   | `6'b000000` (`0x00`) | `6'b011100` (`0x1C`) | `Rd = Rs1 << Rs2[4:0]` | Shift Left Logical |
+| **SRL**  | `6'b000000` (`0x00`) | `6'b011110` (`0x1E`) | `Rd = Rs1 >> Rs2[4:0]` | Shift Right Logical |
+| **SRA**  | `6'b000000` (`0x00`) | `6'b011111` (`0x1F`) | `Rd = Rs1 >>> Rs2[4:0]` | Shift Right Arithmetic (Signed) |
+| **SLT**  | `6'b000000` (`0x00`) | `6'b001000` (`0x08`) | `Rd = (Rs1 < Rs2) ? 1 : 0` | Set on Less Than |
+| **HAM**  | `6'b000000` (`0x00`) | `6'b000001` (`0x01`) | `Rd = popcount(Rs1)` | Hamming Weight (1-bit Count) |
 
 ---
 
@@ -160,18 +161,18 @@ The ALU wrapper is parameterized and modularly composed of dedicated functional 
 
 | Mnemonic | Opcode (`[31:26]`) | RTL / Operation | Description |
 |:---------|:-------------------|:----------------|:------------|
-| **ADDI** | `6'b110000` (`0x30`) | $R_d \leftarrow R_{s1} + \text{SignExt}(\text{Imm})$ | Add Immediate |
-| **SUBI** | `6'b110001` (`0x31`) | $R_d \leftarrow R_{s1} - \text{SignExt}(\text{Imm})$ | Subtract Immediate |
-| **ANDI** | `6'b111000` (`0x38`) | $R_d \leftarrow R_{s1} \ \& \ \text{SignExt}(\text{Imm})$ | Bitwise AND Immediate |
-| **ORI**  | `6'b111001` (`0x39`) | $R_d \leftarrow R_{s1} \ \| \ \text{SignExt}(\text{Imm})$ | Bitwise OR Immediate |
-| **XORI** | `6'b111010` (`0x3A`) | $R_d \leftarrow R_{s1} \oplus \text{SignExt}(\text{Imm})$ | Bitwise XOR Immediate |
-| **NORI** | `6'b111011` (`0x3B`) | $R_d \leftarrow \sim(R_{s1} \ \| \ \text{SignExt}(\text{Imm}))$ | Bitwise NOR Immediate |
-| **NOTI** | `6'b100100` (`0x24`) | $R_d \leftarrow \sim\text{SignExt}(\text{Imm})$ | Invert Immediate |
-| **SLTI** | `6'b101000` (`0x28`) | $R_d \leftarrow (R_{s1} < \text{SignExt}(\text{Imm})) \,?\, 1 : 0$ | Set Less Than Immediate |
-| **SLI**  | `6'b111100` (`0x3C`) | $R_d \leftarrow R_{s1} \ll \text{Imm}[4:0]$ | Shift Left Immediate |
-| **SRLI** | `6'b111110` (`0x3E`) | $R_d \leftarrow R_{s1} \gg \text{Imm}[4:0]$ | Shift Right Logical Immediate |
-| **SRAI** | `6'b111111` (`0x3F`) | $R_d \leftarrow R_{s1} \ggg \text{Imm}[4:0]$ | Shift Right Arithmetic Immediate |
-| **LUI**  | `6'b100000` (`0x20`) | $R_d \leftarrow \{\text{Imm}[15:0], 16'h0000\}$ | Load Upper Immediate |
+| **ADDI** | `6'b110000` (`0x30`) | `Rd = Rs1 + SignExt(Imm)` | Add Immediate |
+| **SUBI** | `6'b110001` (`0x31`) | `Rd = Rs1 - SignExt(Imm)` | Subtract Immediate |
+| **ANDI** | `6'b111000` (`0x38`) | `Rd = Rs1 & SignExt(Imm)` | Bitwise AND Immediate |
+| **ORI**  | `6'b111001` (`0x39`) | `Rd = Rs1 \| SignExt(Imm)` | Bitwise OR Immediate |
+| **XORI** | `6'b111010` (`0x3A`) | `Rd = Rs1 ^ SignExt(Imm)` | Bitwise XOR Immediate |
+| **NORI** | `6'b111011` (`0x3B`) | `Rd = ~(Rs1 \| SignExt(Imm))` | Bitwise NOR Immediate |
+| **NOTI** | `6'b100100` (`0x24`) | `Rd = ~SignExt(Imm)` | Invert Immediate |
+| **SLTI** | `6'b101000` (`0x28`) | `Rd = (Rs1 < SignExt(Imm)) ? 1 : 0` | Set Less Than Immediate |
+| **SLI**  | `6'b111100` (`0x3C`) | `Rd = Rs1 << Imm[4:0]` | Shift Left Immediate |
+| **SRLI** | `6'b111110` (`0x3E`) | `Rd = Rs1 >> Imm[4:0]` | Shift Right Logical Immediate |
+| **SRAI** | `6'b111111` (`0x3F`) | `Rd = Rs1 >>> Imm[4:0]` | Shift Right Arithmetic Immediate |
+| **LUI**  | `6'b100000` (`0x20`) | `Rd = {Imm[15:0], 16'h0000}` | Load Upper Immediate |
 
 ---
 
@@ -179,12 +180,12 @@ The ALU wrapper is parameterized and modularly composed of dedicated functional 
 
 | Mnemonic | Opcode (`[31:26]`) | Condition | Target Address | Description |
 |:---------|:-------------------|:----------|:---------------|:------------|
-| **BR**   | `6'b000011` (`0x03`) | Unconditional | $\text{PC} \leftarrow \text{SignExt}(\text{Imm})$ | Direct Branch / Jump |
-| **BZ**   | `6'b000110` (`0x06`) | $R_s - R_t == 0$ | $\text{PC} \leftarrow \text{SignExt}(\text{Imm})$ | Branch if Zero |
-| **BPL**  | `6'b000101` (`0x05`) | $R_s - R_t > 0$ | $\text{PC} \leftarrow \text{SignExt}(\text{Imm})$ | Branch if Positive |
-| **BMI**  | `6'b000100` (`0x04`) | $R_s - R_t < 0$ | $\text{PC} \leftarrow \text{SignExt}(\text{Imm})$ | Branch if Minus / Negative |
-| **NOP**  | `6'b001010` (`0x0A`) | None | $\text{PC} \leftarrow \text{PC} + 4$ | No Operation |
-| **HALT** | `6'b001001` (`0x09`) | None | $\text{PC} \leftarrow \text{PC}$ | Halt execution (stay in `DONE`) |
+| **BR**   | `6'b000011` (`0x03`) | Unconditional | `PC = SignExt(Imm)` | Direct Branch / Jump |
+| **BZ**   | `6'b000110` (`0x06`) | `Rs - Rt == 0` | `PC = SignExt(Imm)` | Branch if Zero |
+| **BPL**  | `6'b000101` (`0x05`) | `Rs - Rt > 0` | `PC = SignExt(Imm)` | Branch if Positive |
+| **BMI**  | `6'b000100` (`0x04`) | `Rs - Rt < 0` | `PC = SignExt(Imm)` | Branch if Minus / Negative |
+| **NOP**  | `6'b001010` (`0x0A`) | None | `PC = PC + 4` | No Operation |
+| **HALT** | `6'b001001` (`0x09`) | None | `PC = PC` | Halt execution (stay in `DONE`) |
 
 ---
 
@@ -192,8 +193,8 @@ The ALU wrapper is parameterized and modularly composed of dedicated functional 
 
 | Mnemonic | Opcode (`[31:26]`) | Syntax | Effective Address | Operation |
 |:---------|:-------------------|:-------|:------------------|:----------|
-| **LD / LOAD**   | `6'b000001` (`0x01`) | `LD Rd, offset(Rb)` | $\text{Addr} = R_b + \text{SignExt}(\text{offset})$ | $R_d \leftarrow \text{Mem}[\text{Addr}]$ |
-| **ST / STORE**  | `6'b000010` (`0x02`) | `ST Rs, offset(Rb)` | $\text{Addr} = R_b + \text{SignExt}(\text{offset})$ | $\text{Mem}[\text{Addr}] \leftarrow R_s$ |
+| **LD / LOAD**   | `6'b000001` (`0x01`) | `LD Rd, offset(Rb)` | `Addr = Rb + SignExt(offset)` | `Rd = Mem[Addr]` |
+| **ST / STORE**  | `6'b000010` (`0x02`) | `ST Rs, offset(Rb)` | `Addr = Rb + SignExt(offset)` | `Mem[Addr] = Rs` |
 
 ---
 
@@ -259,21 +260,21 @@ The instruction ROM (`memory_lookup.v` / `control_unit.v`) includes preloaded de
 
 ### 1. Booth's Multiplication Algorithm
 Multiplies two signed 16/32-bit integers using arithmetic right shifts and conditional add/subtract steps:
-- **Registers Used**: `R1` (Multiplicand $M$), `R2` (Multiplier $Q$), `R3` (Accumulator $A$), `R7` ($Q_{-1}$ bit), `R4` (Iteration counter $n=16$).
-- **Logic**: Inspects $\{Q_0, Q_{-1}\}$ each cycle:
-  - `01`: $A \leftarrow A + M$, then arithmetic shift right $\{A, Q, Q_{-1}\}$.
-  - `10`: $A \leftarrow A - M$, then arithmetic shift right $\{A, Q, Q_{-1}\}$.
-  - `00` / `11`: Arithmetic shift right $\{A, Q, Q_{-1}\}$.
-- **Terminates**: When counter $R_4 = 0 \to$ stores final 32-bit product and calls `HALT`.
+- **Registers Used**: `R1` (Multiplicand `M`), `R2` (Multiplier `Q`), `R3` (Accumulator `A`), `R7` (`Q_[-1]` bit), `R4` (Iteration counter `n = 16`).
+- **Logic**: Inspects `{Q[0], Q_[-1]}` each cycle:
+  - `01`: `A = A + M`, then arithmetic shift right `{A, Q, Q_[-1]}`.
+  - `10`: `A = A - M`, then arithmetic shift right `{A, Q, Q_[-1]}`.
+  - `00` / `11`: Arithmetic shift right `{A, Q, Q_[-1]}`.
+- **Terminates**: When counter `R4 == 0` → stores final 32-bit product and calls `HALT`.
 
 ### 2. 10-Integer Insertion Sort
 Sorts an array of 10 integer keys located in memory:
 - **Base Address**: `R1 = ARRAY_BASE`.
-- **Outer Loop ($i$)**: Increments `R2` from 1 to $N-1$.
-- **Inner Loop ($j$)**: Compares key $A[i]$ with predecessors $A[j]$, shifting larger elements right and inserting the key at its sorted position.
+- **Outer Loop (`i`)**: Increments `R2` from `1` to `N - 1`.
+- **Inner Loop (`j`)**: Compares key `A[i]` with predecessors `A[j]`, shifting larger elements right and inserting the key at its sorted position.
 
 ### 3. Cumulative Summation Loop
-Computes $\sum_{k=1}^{n} k$ using arithmetic and loop-back branching:
+Computes `sum(k) for k = 1 to n` using arithmetic and loop-back branching:
 ```assembly
 ADDI R1, R0, #5     ; R1 = 5 (counter)
 ADDI R2, R0, #0     ; R2 = 0 (accumulator)
